@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="V. Thirumurugan - Computer Science Engineering student, aspiring software developer and AI/ML enthusiast.">
+  <title>V. Thirumurugan | Software Developer Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ===== Certificate View Modal (added) ===== */
+    .cert-card {
+      cursor: pointer;
+      transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+    }
+    .cert-card:hover,
+    .cert-card:focus-visible {
+      transform: translateY(-6px);
+      box-shadow: 0 18px 40px rgba(0,0,0,.18);
+      outline: none;
+    }
+    .cert-card:focus-visible {
+      border-color: #6c63ff;
+    }
+
+    .cert-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 20, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 9999;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .25s ease, visibility .25s ease;
+    }
+    .cert-modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .cert-modal {
+      background: #ffffff;
+      color: #14141c;
+      width: min(920px, 100%);
+      max-height: 88vh;
+      overflow-y: auto;
+      border-radius: 18px;
+      position: relative;
+      box-shadow: 0 30px 70px rgba(0,0,0,.45);
+      transform: translateY(24px) scale(.97);
+      transition: transform .3s ease;
+    }
+    .cert-modal-overlay.active .cert-modal {
+      transform: translateY(0) scale(1);
+    }
+
+    body.dark-theme .cert-modal,
+    html[data-theme="dark"] .cert-modal {
+      background: #14141c;
+      color: #f2f2f7;
+    }
+
+    .cert-modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0,0,0,.06);
+      color: inherit;
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      transition: background .2s ease, transform .2s ease;
+    }
+    .cert-modal-close:hover {
+      background: rgba(0,0,0,.14);
+      transform: rotate(90deg);
+    }
+
+    .cert-modal-body {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 0;
+    }
+    @media (max-width: 720px) {
+      .cert-modal-body { grid-template-columns: 1fr; }
+    }
+
+    .cert-modal-image {
+      background: #0e0e16;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 260px;
+      border-radius: 18px 0 0 18px;
+      overflow: hidden;
+    }
+    @media (max-width: 720px) {
+      .cert-modal-image { border-radius: 18px 18px 0 0; }
+    }
+    .cert-modal-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      max-height: 60vh;
+      background: #0e0e16;
+    }
+
+    .cert-modal-info {
+      padding: 32px 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .cert-modal-tag {
+      align-self: flex-start;
+      font-size: 11px;
+      letter-spacing: .08em;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(108, 99, 255, .12);
+      color: #6c63ff;
+      text-transform: uppercase;
+    }
+    .cert-modal-info h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 22px;
+      margin: 4px 0 0;
+      line-height: 1.25;
+    }
+    .cert-modal-issuer {
+      font-weight: 600;
+      opacity: .85;
+      margin: 0;
+    }
+    .cert-modal-date {
+      font-size: 13px;
+      opacity: .6;
+      margin: 0;
+    }
+    .cert-modal-date:empty { display: none; }
+    .cert-modal-desc {
+      margin: 8px 0 4px;
+      line-height: 1.65;
+      opacity: .85;
+      font-size: 15px;
+    }
+    .cert-modal-download {
+      margin-top: 10px;
+      width: fit-content;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="orb orb-one"></div>
+  <div class="orb orb-two"></div>
+
+  <header class="header" id="header">
+    <nav class="nav container">
+      <a class="logo" href="#home">VT<span>.</span></a>
+
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+
+      <div class="nav-links" id="navLinks">
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#skills">Skills</a>
+        <a href="#projects">Projects</a>
+        <a href="#experience">Experience</a>
+        <a href="#certificates">Certificates</a>
+        <a href="#contact">Contact</a>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">☀</button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero section" id="home">
+      <div class="container hero-grid">
+        <div class="hero-copy reveal">
+          <div class="status-pill"><span class="status-dot"></span> Open to opportunities</div>
+          <p class="eyebrow">HELLO, I'M</p>
+          <h1 class="hero-name">V.<span>THIRUMURUGAN</span></h1>
+          <h2>Computer Science Engineering Student &amp; <strong>Aspiring Software Developer</strong></h2>
+          <p class="hero-text">
+            I build practical digital solutions using web technologies, Python and AI/ML,
+            with a strong focus on problem solving and continuous learning.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#projects">Explore My Work <span>↗</span></a>
+            <a class="btn btn-ghost" href="https://github.com/Murugansource" target="_blank" rel="noopener">GitHub <span>↗</span></a>
+          </div>
+
+          <div class="social-row">
+            <a href="https://www.linkedin.com/in/thirumurugan-v-454022339" target="_blank" rel="noopener">LinkedIn</a>
+            <span>•</span>
+            <a href="mailto:vthirumurugan18@gmail.com">Email</a>
+            <span>•</span>
+            <a href="tel:+916381567500">6381567500</a>
+          </div>
+        </div>
+
+        <div class="hero-visual reveal">
+          <div class="photo-shell">
+            <div class="photo-glow"></div>
+            <img src="assets/profile.jpg" alt="V. Thirumurugan professional profile photo">
+            <div class="floating-card card-top">
+              <span class="mini-icon">⌘</span>
+              <div><small>Focus</small><b>Software Development</b></div>
+            </div>
+            <div class="floating-card card-bottom">
+              <span class="mini-icon">AI</span>
+              <div><small>Exploring</small><b>AI / Machine Learning</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container stats reveal">
+        <div class="stat"><strong>8.1</strong><span>Current CGPA</span></div>
+        <div class="stat"><strong>6+</strong><span>Projects</span></div>
+        <div class="stat"><strong>4</strong><span>Internships</span></div>
+        <div class="stat"><strong>10+</strong><span>Certificates &amp; Credentials</span></div>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <div class="container">
+        <div class="section-heading reveal">
+          <p class="eyebrow">01 — ABOUT</p>
+          <h2>Building skills. <span>Building solutions.</span></h2>
+        </div>
+
+        <div class="about-grid">
+          <div class="about-copy glass-card reveal">
+            <p>
+              I am <strong>V. Thirumurugan</strong>, a Computer Science Engineering student at
+              <strong>RP Sarathy Institute of Technology</strong>, Salem. I have a strong interest
+              in software development, web technologies, Artificial Intelligence and Machine Learning.
+            </p>
+            <p>
+              I enjoy turning ideas into practical projects that address real-world problems.
+              My experience includes academic projects, self-driven development, internships,
+              hackathon-oriented work and technical learning.
+            </p>
+            <p>
+              My career goal is to begin as a software developer, keep learning modern technologies,
+              and contribute to meaningful technology-driven products.
+            </p>
+          </div>
+
+          <div class="about-details reveal">
+            <div class="detail-card"><span>Education</span><strong>B.E. Computer Science Engineering</strong></div>
+            <div class="detail-card"><span>College</span><strong>RP Sarathy Institute of Technology</strong></div>
+            <div class="detail-card"><span>Location</span><strong>Salem, Tamil Nadu</strong></div>
+            <div class="detail-card"><span>Academic</span><strong>CGPA 8.1 · 12th 75% · 10th 68%</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="skills">
+      <div class="container">
+        <div class="section-heading reveal">
+          <p class="eyebrow">02 — SKILLS</p>
+          <h2>My technical <span>toolkit.</span></h2>
+        </div>
+
+        <div class="skills-grid">
+          <article class="skill-card glass-card reveal">
+            <div class="skill-number">01</div>
+            <h3>Programming</h3>
+            <p>Core programming and application development foundations.</p>
+            <div class="tags"><span>C</span><span>Python</span><span>Java Basics</span></div>
+          </article>
+          <article class="skill-card glass-card reveal">
+            <div class="skill-number">02</div>
+            <h3>Web Development</h3>
+            <p>Building responsive and interactive front-end experiences.</p>
+            <div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Front-End</span></div>
+          </article>
+          <article class="skill-card glass-card reveal">
+            <div class="skill-number">03</div>
+            <h3>AI / ML</h3>
+            <p>Exploring machine learning and AI-driven solution concepts.</p>
+            <div class="tags"><span>Machine Learning</span><span>Generative AI</span><span>AI Projects</span></div>
+          </article>
+          <article class="skill-card glass-card reveal">
+            <div class="skill-number">04</div>
+            <h3>Professional Skills</h3>
+            <p>Collaborative and execution-focused skills for project environments.</p>
+            <div class="tags"><span>Communication</span><span>Teamwork</span><span>Problem Solving</span><span>Leadership</span><span>Time Management</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section projects-section" id="projects">
+      <div class="container">
+        <div class="section-heading reveal">
+          <p class="eyebrow">03 — PROJECTS</p>
+          <h2>Ideas turned into <span>working concepts.</span></h2>
+          <p class="section-intro">A selection of academic, AI-focused and web development projects.</p>
+        </div>
+
+        <div class="projects-grid">
+          <article class="project-card featured reveal">
+            <div class="project-top"><span>01</span><span class="project-label">AI / GOVERNMENT SERVICES</span></div>
+            <h3>AI Government Scheme Eligibility Checker</h3>
+            <p>AI-driven concept that helps users identify suitable government schemes using personal information and eligibility factors.</p>
+            <div class="tags"><span>AI</span><span>Python</span><span>Web</span></div>
+            <a href="https://github.com/Murugansource" target="_blank" rel="noopener" class="project-link">GitHub Profile ↗</a>
+          </article>
+
+          <article class="project-card reveal">
+            <div class="project-top"><span>02</span><span class="project-label">HEALTHCARE AI</span></div>
+            <h3>HealthTwin AI</h3>
+            <p>Digital health twin concept combining patient information and AI to support predictive healthcare and continuous health understanding.</p>
+            <div class="tags"><span>AI/ML</span><span>Healthcare</span><span>Web</span></div>
+          </article>
+
+          <article class="project-card reveal">
+            <div class="project-top"><span>03</span><span class="project-label">CYBERSECURITY</span></div>
+            <h3>AI-Based Social Engineering Attack Detection</h3>
+            <p>Security-focused AI concept designed to identify patterns associated with social engineering attacks.</p>
+            <div class="tags"><span>AI</span><span>Cybersecurity</span><span>Python</span></div>
+          </article>
+
+          <article class="project-card reveal">
+            <div class="project-top"><span>04</span><span class="project-label">WEB APPLICATION</span></div>
+            <h3>Personal Information System</h3>
+            <p>Web-based system concept for organizing and managing personal information in a structured digital environment.</p>
+            <div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
+          </article>
+
+          <article class="project-card reveal">
+            <div class="project-top"><span>05</span><span class="project-label">PORTFOLIO</span></div>
+            <h3>Personal Portfolio Website</h3>
+            <p>A responsive professional portfolio created to showcase skills, projects, internships, certifications and achievements.</p>
+            <div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
+          </article>
+
+          <article class="project-card reveal">
+            <div class="project-top"><span>06</span><span class="project-label">E-COMMERCE</span></div>
+            <h3>E-Commerce Website</h3>
+            <p>Modern front-end e-commerce experience focused on product presentation, responsive design and user interaction.</p>
+            <div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="experience">
+      <div class="container">
+        <div class="section-heading reveal">
+          <p class="eyebrow">04 — EXPERIENCE</p>
+          <h2>Internships &amp; <span>industry exposure.</span></h2>
+        </div>
+
+        <div class="timeline">
+          <div class="timeline-item reveal"><span class="timeline-dot"></span><div><p class="timeline-index">01</p><h3>Next Technologies</h3><p>Internship experience with practical exposure to technology and project-based learning.</p></div></div>
+          <div class="timeline-item reveal"><span class="timeline-dot"></span><div><p class="timeline-index">02</p><h3>Zenth Tech</h3><p>Internship experience focused on developing technical skills through hands-on learning.</p></div></div>
+          <div class="timeline-item reveal"><span class="timeline-dot"></span><div><p class="timeline-index">03</p><h3>Dev Tech</h3><p>Practical internship exposure and continued development of software-related skills.</p></div></div>
+          <div class="timeline-item reveal"><span class="timeline-dot"></span><div><p class="timeline-index">04</p><h3>Halgojaxan</h3><p>Internship experience supporting technical growth and real-world project understanding.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="certificates">
+      <div class="container">
+        <div class="section-heading reveal">
+          <p class="eyebrow">05 — CERTIFICATIONS</p>
+          <h2>Learning beyond the <span>classroom.</span></h2>
+          <p class="section-intro">Selected certifications, competitions and participation credentials.</p>
+        </div>
+
+        <div class="cert-grid">
+          <div class="cert-card reveal" tabindex="0" role="button"
+            data-tag="TECH" data-title="Great Learning"
+            data-issuer="Great Learning" data-date=""
+            data-desc="Technical learning certification completed on Great Learning's online platform, covering core technical concepts and practical skill-building modules."
+            data-img="assets/certificates/great-learning.jpg">
+            <span>TECH</span><h3>Great Learning</h3><p>Technical learning certification</p>
+          </div>
+          <div class="cert-card reveal" tabindex="0" role="button"
+            data-tag="DATABASE" data-title="MongoDB"
+            data-issuer="MongoDB" data-date=""
+            data-desc="Certification / learning credential covering MongoDB fundamentals, including NoSQL database concepts, collections, documents and query operations."
+            data-img="assets/certificates/mongodb.jpg">
+            <span>DATABASE</span><h3>MongoDB</h3><p>MongoDB learning / certification</p>
+          </div>
+          <div class="cert-card reveal" tabindex="0" role="button"
+            data-tag="TECH" data-title="NASSCOM"
+            data-issuer="NASSCOM" data-date=""
+            data-desc="Technology-related credential issued by NASSCOM, recognizing participation and skill development in industry-aligned technical training."
+            data-img="assets/certificates/nasscom.jpg">
+            <span>TECH</span><h3>NASSCOM</h3><p>Technology-related credential</p>
+          </div>
+          <div class="cert-card reveal" tabindex="0" role="button"
+            data-tag="MATH" data-title="Srinivasa Ramanujan Mathematical Competition"
+            data-issuer="Srinivasa Ramanujan Mathematical Competition" data-date=""
+            data-desc="Participation and progression across Level 1, Level 2 and Level 3 of the Srinivasa Ramanujan Mathematical Competition, demonstrating consistent mathematical problem-solving ability."
+            data-img="assets/certificates/ramanujan-math.jpg">
+            <span>MATH</span><h3>Srinivasa Ramanujan Mathematical Competition</h3><p>Level 1 · Level 2 · Level 3</p>
+          </div>
+          <div class="cert-card reveal" tabindex="0" role="button"
+            data-tag="EVENT" data-title="Symposium Certificate"
+            data-issuer="Academic Symposium" data-date=""
+            data-desc="Certificate of participation in an academic symposium, reflecting engagement in technical presentations and peer learning activities."
+            data-img="assets/certificates/symposium.jpg">
+            <span>EVENT</span><h3>Symposium Certificate</h3><p>Academic event participation</p>
+          </div>
+          <div class="cert-card reveal" tabindex="0" role="button"
+            data-tag="QUIZ" data-title="Bharat GI Quiz"
+            data-issuer="Bharat GI Quiz" data-date=""
+            data-desc="Participation credential for the Bharat GI (Geographical Indication) Quiz, recognizing awareness and engagement with India's GI heritage."
+            data-img="assets/certificates/bharat-gi-quiz.jpg">
+            <span>QUIZ</span><h3>Bharat GI Quiz</h3><p>Quiz participation credential</p>
+          </div>
+          <div class="cert-card reveal" tabindex="0" role="button"
+            data-tag="WEBINAR" data-title="Startup India Webinar"
+            data-issuer="Startup India" data-date=""
+            data-desc="Completion credential for a Startup India conference / webinar session, covering entrepreneurship and startup ecosystem insights."
+            data-img="assets/certificates/startup-india.jpg">
+            <span>WEBINAR</span><h3>Startup India Webinar</h3><p>Conference / webinar completion</p>
+          </div>
+          <div class="cert-card reveal" tabindex="0" role="button"
+            data-tag="LEARNING" data-title="Saylor.org Narkuru Campus"
+            data-issuer="Saylor.org — Narkuru Campus" data-date=""
+            data-desc="Course / campus learning certificate from Saylor.org (Narkuru Campus), reflecting completion of self-paced structured learning content."
+            data-img="assets/certificates/saylor-org.jpg">
+            <span>LEARNING</span><h3>Saylor.org Narkuru Campus</h3><p>Course / campus learning certificate</p>
+          </div>
+          <div class="cert-card reveal" tabindex="0" role="button"
+            data-tag="INTERNSHIP" data-title="Internship Certificates"
+            data-issuer="Next Technologies · Zenth Tech · Dev Tech · Halgojaxan" data-date=""
+            data-desc="Collection of internship completion credentials from Next Technologies, Zenth Tech, Dev Tech and Halgojaxan, recognizing hands-on technical experience."
+            data-img="assets/certificates/internships.jpg">
+            <span>INTERNSHIP</span><h3>Internship Certificates</h3><p>Credentials from internship experiences</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="achievements">
+      <div class="container">
+        <div class="section-heading reveal">
+          <p class="eyebrow">06 — ACHIEVEMENTS</p>
+          <h2>Learning through <span>real challenges.</span></h2>
+        </div>
+
+        <div class="achievement-list">
+          <div class="achievement reveal"><span>01</span><p>Developed and presented AI-driven project concepts focused on healthcare, agriculture, water quality monitoring and government service accessibility.</p></div>
+          <div class="achievement reveal"><span>02</span><p>Participated in hackathon-oriented project development, working on innovative AI-based solutions and technical presentations for competitive events.</p></div>
+          <div class="achievement reveal"><span>03</span><p>Built hands-on experience in Python, HTML, CSS, JavaScript and Generative AI tools through academic and self-driven projects.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section contact-section" id="contact">
+      <div class="container contact-box reveal">
+        <div>
+          <p class="eyebrow">07 — CONTACT</p>
+          <h2>Let's build something <span>useful.</span></h2>
+          <p>I'm open to internships, entry-level opportunities, collaborations and meaningful software projects.</p>
+        </div>
+        <div class="contact-actions">
+          <a class="contact-line" href="mailto:vthirumurugan18@gmail.com"><small>Email</small><strong>vthirumurugan18@gmail.com ↗</strong></a>
+          <a class="contact-line" href="tel:+916381567500"><small>Phone</small><strong>+91 63815 67500 ↗</strong></a>
+          <a class="contact-line" href="https://www.linkedin.com/in/thirumurugan-v-454022339" target="_blank" rel="noopener"><small>LinkedIn</small><strong>Connect with me ↗</strong></a>
+          <a class="contact-line" href="https://github.com/Murugansource" target="_blank" rel="noopener"><small>GitHub</small><strong>github.com/Murugansource ↗</strong></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="cert-modal-overlay" id="certModalOverlay">
+    <div class="cert-modal" role="dialog" aria-modal="true" aria-labelledby="certModalTitle">
+      <button class="cert-modal-close" id="certModalClose" aria-label="Close certificate view">&times;</button>
+
+      <div class="cert-modal-body">
+        <div class="cert-modal-image">
+          <img id="certModalImg" src="" alt="Certificate copy">
+        </div>
+
+        <div class="cert-modal-info">
+          <span class="cert-modal-tag" id="certModalTag">TAG</span>
+          <h3 id="certModalTitle">Certificate Title</h3>
+          <p class="cert-modal-issuer" id="certModalIssuer">Issuer</p>
+          <p class="cert-modal-date" id="certModalDate"></p>
+          <p class="cert-modal-desc" id="certModalDesc">Description</p>
+          <a class="btn btn-primary cert-modal-download" id="certModalDownload" href="" download target="_blank" rel="noopener">
+            View Full Certificate <span>↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>© <span id="year"></span> V. Thirumurugan. Built with HTML, CSS &amp; JavaScript.</p>
+      <a href="#home">Back to top ↑</a>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>
+    // ===== Certificate View Modal (added) =====
+    (function () {
+      const overlay   = document.getElementById('certModalOverlay');
+      const closeBtn  = document.getElementById('certModalClose');
+      const modalImg  = document.getElementById('certModalImg');
+      const modalTag  = document.getElementById('certModalTag');
+      const modalTitle= document.getElementById('certModalTitle');
+      const modalIssuer = document.getElementById('certModalIssuer');
+      const modalDate = document.getElementById('certModalDate');
+      const modalDesc = document.getElementById('certModalDesc');
+      const modalDownload = document.getElementById('certModalDownload');
+
+      const certCards = document.querySelectorAll('.cert-card');
+
+      function openCertModal(card) {
+        modalImg.src = card.dataset.img || '';
+        modalImg.alt = (card.dataset.title || 'Certificate') + ' copy';
+        modalTag.textContent = card.dataset.tag || '';
+        modalTitle.textContent = card.dataset.title || '';
+        modalIssuer.textContent = card.dataset.issuer || '';
+        modalDate.textContent = card.dataset.date || '';
+        modalDesc.textContent = card.dataset.desc || '';
+        modalDownload.href = card.dataset.img || '#';
+
+        overlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        closeBtn.focus();
+      }
+
+      function closeCertModal() {
+        overlay.classList.remove('active');
+        document.body.style.overflow = '';
+      }
+
+      certCards.forEach(card => {
+        card.addEventListener('click', () => openCertModal(card));
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openCertModal(card);
+          }
+        });
+      });
+
+      closeBtn.addEventListener('click', closeCertModal);
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) closeCertModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && overlay.classList.contains('active')) closeCertModal();
+      });
+    })();
+  </script>
+</body>
+</html>
